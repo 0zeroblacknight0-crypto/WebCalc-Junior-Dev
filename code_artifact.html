@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор стоимости разработки сайта</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Плавная прокрутка */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Кастомный ползунок */
+        input[type="range"] {
+            accent-color: #4f46e5;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ (HEADER) -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+                    &lt;/&gt;
+                </div>
+                <span class="font-bold text-slate-900 text-base sm:text-lg truncate">WebCalc • Junior Dev</span>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Переключатель валют -->
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/70" id="currency-switcher" role="group" aria-label="Выбор валюты">
+                    <!-- Заполняется через JS -->
+                </div>
+                <!-- Кнопка сброса -->
+                <button id="reset-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer">
+                    Сбросить
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- HERO-СЕКЦИЯ -->
+        <section class="max-w-3xl mb-8 sm:mb-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold mb-4">
+                <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                Честные цены без агентских наценок • Junior-разработчик
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                Калькулятор стоимости разработки сайта
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
+                Я — начинающий веб-разработчик, работаю на результат и сильное портфолио. Выберите нужные параметры, чтобы сразу увидеть понятную смету и сроки. Все цены ниже — финальные, без скрытых платежей.
+            </p>
+        </section>
+
+        <!-- Блок преимуществ работы с джуном -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <div class="font-bold text-slate-900 text-sm">Цены ниже студийных</div>
+                    <p class="text-xs text-slate-500 mt-0.5 leading-snug">Вы платите только за работу над вашим проектом, а не за офис и менеджеров.</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                </div>
+                <div>
+                    <div class="font-bold text-slate-900 text-sm">Прямой контакт</div>
+                    <p class="text-xs text-slate-500 mt-0.5 leading-snug">Общаетесь напрямую с исполнителем в Telegram без «испорченного телефона».</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <div class="font-bold text-slate-900 text-sm">Поэтапная оплата</div>
+                    <p class="text-xs text-slate-500 mt-0.5 leading-snug">Комфортная схема: предоплата 30–50%, остаток — после проверки готового сайта.</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                </div>
+                <div>
+                    <div class="font-bold text-slate-900 text-sm">Чистый код и доступы</div>
+                    <p class="text-xs text-slate-500 mt-0.5 leading-snug">Передаю все исходники, логины и пароли. Сайт полностью принадлежит вам.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Сетка: Левая часть (выбор параметров) + Правая часть (Sticky смета) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- ЛЕВАЯ КОЛОНКА (8 cols) -->
+            <div class="lg:col-span-8 space-y-8">
+
+                <!-- ШАГ 1: Тип сайта -->
+                <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Тип сайта</h2>
+                            <p class="text-sm text-slate-500">Выберите формат проекта, который лучше всего решает вашу задачу</p>
+                        </div>
+                    </div>
+                    <div id="site-types-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Карточки рендерятся из JS -->
+                    </div>
+                </section>
+
+                <!-- ШАГ 2: Уровень дизайна -->
+                <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">2</span>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Уровень дизайна</h2>
+                            <p class="text-sm text-slate-500">От быстрой адаптации шаблона до индивидуального макета в Figma</p>
+                        </div>
+                    </div>
+                    <div id="design-container" class="grid grid-cols-1 gap-3.5">
+                        <!-- Карточки рендерятся из JS -->
+                    </div>
+                </section>
+
+                <!-- ШАГ 3: Количество страниц -->
+                <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Количество страниц / разделов</h2>
+                                <p class="text-sm text-slate-500">Первая страница включена, каждая дополнительная — <span id="extra-page-rate-label" class="font-medium text-slate-700">+1 500 ₽</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-baseline gap-2 bg-indigo-50 px-4 py-2 rounded-2xl border border-indigo-100 self-start sm:self-auto">
+                            <span id="pages-count-display" class="text-2xl font-extrabold text-indigo-600">1</span>
+                            <span id="pages-word-display" class="text-sm font-semibold text-indigo-900">страница</span>
+                        </div>
+                    </div>
+                    <div class="px-1">
+                        <input type="range" id="pages-slider" min="1" max="20" value="1" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer">
+                        <div class="flex justify-between text-xs text-slate-400 font-medium mt-2">
+                            <span>1 стр.</span>
+                            <span>5 стр.</span>
+                            <span>10 стр.</span>
+                            <span>15 стр.</span>
+                            <span>20 стр.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ШАГ 4: Дополнительные услуги -->
+                <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">4</span>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Дополнительные услуги</h2>
+                            <p class="text-sm text-slate-500">Отметьте всё, что пригодится для запуска и продвижения сайта</p>
+                        </div>
+                    </div>
+                    <div id="addons-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Чекбоксы рендерятся из JS -->
+                    </div>
+                </section>
+
+                <!-- ШАГ 5: Срочность -->
+                <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">5</span>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Сроки выполнения</h2>
+                            <p class="text-sm text-slate-500">Выберите комфортный темп разработки</p>
+                        </div>
+                    </div>
+                    <div id="urgency-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Карточки рендерятся из JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- ПРАВАЯ КОЛОНКА: STICKY СМЕТА (4 cols) -->
+            <aside class="lg:col-span-4 lg:sticky lg:top-24">
+                <div class="bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 overflow-hidden">
+                    <div class="bg-slate-900 px-6 py-5 text-white">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold">Предварительная смета</h3>
+                            <span id="summary-days-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
+                                5–8 дн.
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Расчёт обновляется автоматически при выборе опций</p>
+                    </div>
+
+                    <div class="p-6">
+                        <!-- Детализация -->
+                        <div id="summary-breakdown" class="space-y-3 text-sm border-b border-slate-100 pb-5 mb-5 max-h-72 overflow-y-auto pr-1">
+                            <!-- Строки сметы из JS -->
+                        </div>
+
+                        <!-- Итоговая стоимость -->
+                        <div class="mb-6">
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-sm font-medium text-slate-500">Итоговая стоимость</span>
+                                <span id="currency-note" class="text-[11px] text-slate-400"></span>
+                            </div>
+                            <div id="summary-total" class="text-3xl sm:text-4xl font-extrabold text-indigo-600 tracking-tight mt-1">
+                                15 000 ₽
+                            </div>
+                        </div>
+
+                        <!-- Кнопки действий -->
+                        <div class="space-y-3">
+                            <button id="open-modal-btn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-indigo-200 transition-all cursor-pointer">
+                                Оставить заявку с этой сметой
+                            </button>
+                            <button id="copy-estimate-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200/80 active:scale-[0.99] text-slate-800 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                Скопировать расчёт для чата
+                            </button>
+                        </div>
+
+                        <p class="text-[11px] text-slate-400 text-center mt-4 leading-relaxed">
+                            Итоговая цена фиксируется перед стартом работы после короткого созвона или переписки в Telegram.
+                        </p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- ПОДВАЛ -->
+    <footer class="border-t border-slate-200 bg-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>© 2026 WebCalc • Прозрачный расчёт стоимости сайта</span>
+            <span>Сделано с заботой о понятных сметах для клиентов</span>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО ЗАЯВКИ -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
+            <button id="close-modal-btn" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer" aria-label="Закрыть">
+                ✕
+            </button>
+            <h3 class="text-xl font-bold text-slate-900">Обсудить проект</h3>
+            <p class="text-sm text-slate-500 mt-1">Оставьте контакты — я свяжусь с вами и уточню детали. Смета прикрепится автоматически.</p>
+
+            <form id="order-form" class="mt-5 space-y-4">
+                <div>
+                    <label for="client-name" class="block text-xs font-semibold text-slate-700 mb-1">Ваше имя</label>
+                    <input type="text" id="client-name" required placeholder="Например, Алексей" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                </div>
+                <div>
+                    <label for="client-contact" class="block text-xs font-semibold text-slate-700 mb-1">Telegram / Телефон / Email</label>
+                    <input type="text" id="client-contact" required placeholder="@username или +7 999 000-00-00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                </div>
+                <div>
+                    <label for="client-comment" class="block text-xs font-semibold text-slate-700 mb-1">Коротко о задаче (необязательно)</label>
+                    <textarea id="client-comment" rows="3" placeholder="Расскажите пару слов о вашем бизнесе или идее..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors cursor-pointer">
+                    Отправить заявку
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST-УВЕДОМЛЕНИЕ -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        Уведомление
+    </div>
+
+    <!-- ОСНОВНАЯ ЛОГИКА КАЛЬКУЛЯТОРА -->
+    <script>
+        // ============================================================
+        // 1. КОНФИГУРАЦИЯ ДАННЫХ И ЦЕН (тарифы Junior-разработчика, RUB)
+        // ============================================================
+        const EXTRA_PAGE_PRICE = 1500; // Стоимость 1 доп. страницы сверх первой
+
+        // Курсы валют (примерные ориентиры)
+        const CURRENCIES = {
+            RUB: { symbol: '₽', rate: 1, label: '₽ RUB', note: '' },
+            USD: { symbol: '$', rate: 1 / 95, label: '$ USD', note: 'Курс ~95 ₽/$' },
+            EUR: { symbol: '€', rate: 1 / 103, label: '€ EUR', note: 'Курс ~103 ₽/€' }
+        };
+
+        // Типы сайтов с развернутыми описаниями
+        const SITE_TYPES = [
+            {
+                id: 'landing',
+                title: 'Лендинг (одностраничник)',
+                desc: 'Продающая страница под одну услугу, товар или акцию. Включает структуру смыслов, блоки преимуществ, отзывы, ответы на вопросы и форму заявки. Идеально для запуска рекламы и быстрого получения первых клиентов.',
+                price: 15000,
+                daysMin: 5,
+                daysMax: 8
+            },
+            {
+                id: 'portfolio',
+                title: 'Сайт-визитка / портфолио (3–5 стр.)',
+                desc: 'Аккуратный многостраничник для специалиста, мастера или небольшого бизнеса. Разделы «Обо мне», «Услуги», «Кейсы/Портфолио» и «Контакты». Помогает красиво презентовать себя и вызывать доверие у заказчиков.',
+                price: 22000,
+                daysMin: 7,
+                daysMax: 12
+            },
+            {
+                id: 'corporate',
+                title: 'Корпоративный сайт',
+                desc: 'Полноценное представительство компании в сети: главная, каталог услуг, страница о компании, блог/новости, кейсы и контакты. Укрепляет имидж бренда и удобно структурирует всю информацию для ваших клиентов.',
+                price: 38000,
+                daysMin: 14,
+                daysMax: 21
+            },
+            {
+                id: 'ecommerce',
+                title: 'Интернет-магазин (базовый)',
+                desc: 'Онлайн-витрина для продажи товаров: каталог с категориями и фильтрами, карточки товаров с фото и описаниями, корзина и удобное оформление заказа. Отличное решение для старта онлайн-продаж без сложных переплат.',
+                price: 55000,
+                daysMin: 20,
+                daysMax: 30
+            },
+            {
+                id: 'webapp',
+                title: 'Веб-сервис / квиз-приложение / MVP',
+                desc: 'Интерактивный инструмент под вашу идею: онлайн-калькулятор, квиз для сбора лидов, личный кабинет или первая рабочая версия стартапа (MVP). Позволяет быстро протестировать спрос на продукт с реальными пользователями.',
+                price: 45000,
+                daysMin: 15,
+                daysMax: 25
+            },
+            {
+                id: 'redesign',
+                title: 'Редизайн / доработка существующего сайта',
+                desc: 'Обновление устаревшего дизайна, исправление ошибок в вёрстке, добавление новых блоков или ускорение загрузки. Подойдёт, если сайт уже есть, но выглядит несовременно или плохо работает на смартфонах.',
+                price: 10000,
+                daysMin: 3,
+                daysMax: 7
+            }
+        ];
+
+        // Уровни дизайна
+        const DESIGN_OPTIONS = [
+            {
+                id: 'template',
+                title: 'Шаблон / адаптация под ваш бренд',
+                desc: 'Берём проверенную современную структуру и аккуратно адаптируем цвета, шрифты, логотип и фотографии под ваш бизнес. Самый быстрый и бюджетный вариант для уверенного старта.',
+                price: 0,
+                extraDays: 0
+            },
+            {
+                id: 'custom',
+                title: 'Базовый кастомный по референсам',
+                desc: 'Вы показываете 2–3 сайта, которые вам нравятся по стилю, а я собираю уникальный интерфейс на основе лучших идей и визуальных решений с учётом вашей ниши и целевой аудитории.',
+                price: 7000,
+                extraDays: 3
+            },
+            {
+                id: 'figma',
+                title: 'Проработанный UI/UX с макетом в Figma',
+                desc: 'Сначала рисую и согласовываю с вами полный интерактивный макет всех страниц в Figma (с продуманной логикой и акцентами), и только потом переношу в код. Вы заранее видите, как будет выглядеть готовый сайт.',
+                price: 15000,
+                extraDays: 6
+            }
+        ];
+
+        // Дополнительные услуги и функционал (тарифы джуна)
+        const ADDONS = [
+            {
+                id: 'responsive',
+                title: 'Адаптивная вёрстка (ПК, планшет, мобильный)',
+                desc: 'Корректное и удобное отображение на любых экранах — от больших мониторов до смартфонов. Большинство клиентов открывают сайты с телефона, поэтому это уже включено в базу.',
+                price: 0,
+                included: true,
+                extraDays: 0
+            },
+            {
+                id: 'forms',
+                title: 'Формы обратной связи + заявки в Telegram / почту',
+                desc: 'Клиент оставляет имя и телефон, а заявка мгновенно прилетает вам в личный Telegram или на электронную почту — вы не потеряете ни одного потенциального покупателя.',
+                price: 2500,
+                extraDays: 1
+            },
+            {
+                id: 'seo',
+                title: 'Базовая SEO-оптимизация',
+                desc: 'Прописываю заголовки H1–H3, meta-теги (title, description), настраиваю файлы sitemap.xml и robots.txt и оптимизирую скорость загрузки, чтобы Google и Яндекс правильно индексировали сайт.',
+                price: 3500,
+                extraDays: 1
+            },
+            {
+                id: 'analytics',
+                title: 'Интеграция аналитики (Яндекс.Метрика / GA4 + цели)',
+                desc: 'Подключаю счётчики посещаемости и настраиваю цели (клики по кнопкам, отправка форм). Вы будете точно видеть, откуда приходят посетители и какие страницы приносят заявки.',
+                price: 2000,
+                extraDays: 1
+            },
+            {
+                id: 'cms',
+                title: 'Админ-панель / CMS (WordPress, Tilda или простая админка)',
+                desc: 'Удобная панель управления сайтом, через которую вы сами сможете менять тексты, цены, фотографии и добавлять новости без знания кода и постоянных обращений к разработчику.',
+                price: 8000,
+                extraDays: 4
+            },
+            {
+                id: 'payment',
+                title: 'Подключение онлайн-оплаты (ЮKassa / Stripe / эквайринг)',
+                desc: 'Настройка приёма платежей банковскими картами и через СБП прямо на сайте. Клиенты смогут оплачивать заказы в пару кликов, а деньги будут поступать на ваш счёт.',
+                price: 6000,
+                extraDays: 2
+            },
+            {
+                id: 'multilang',
+                title: 'Мультиязычность (переключение RU / EN и др.)',
+                desc: 'Добавляю удобный переключатель языков, чтобы сайт корректно работал сразу на нескольких языках. Отлично подходит для проектов, ориентированных на зарубежную аудиторию.',
+                price: 5000,
+                extraDays: 2
+            },
+            {
+                id: 'content',
+                title: 'Наполнение контентом (до 5–7 стр. / до 20 товаров)',
+                desc: 'Беру на себя всю рутину: красиво размещу ваши тексты, обработаю и сожму фотографии, заполню карточки товаров и проверю форматирование на всех страницах.',
+                price: 4000,
+                extraDays: 2
+            },
+            {
+                id: 'hosting',
+                title: 'Помощь с доменом, хостингом и SSL',
+                desc: 'Помогу выбрать надёжный хостинг и красивое доменное имя, перенесу готовый сайт в интернет и настрою защищённый сертификат HTTPS (замочек в адресной строке браузера).',
+                price: 1500,
+                extraDays: 1
+            },
+            {
+                id: 'animations',
+                title: 'Плавные анимации и интерактив',
+                desc: 'Мягкое появление блоков при прокрутке, аккуратные эффекты при наведении на кнопки и карточки. Делает сайт «живым», приятным в использовании и визуально дороже.',
+                price: 3500,
+                extraDays: 2
+            },
+            {
+                id: 'copywriting',
+                title: 'Копирайтинг / структура текстов',
+                desc: 'Помогу сформулировать понятные и убедительные тексты для каждого блока сайта: заголовки, выгоды, описание услуг и призывы к действию — без воды и канцеляризмов.',
+                price: 4000,
+                extraDays: 2
+            },
+            {
+                id: 'support',
+                title: 'Техподдержка 1 месяц после запуска',
+                desc: 'После сдачи проекта остаюсь на связи на 30 дней: оперативно поправлю мелкие нюансы, помогу заменить текст или фото, проконсультирую по работе с сайтом.',
+                price: 3000,
+                extraDays: 0
+            }
+        ];
+
+        // Срочность
+        const URGENCY_OPTIONS = [
+            {
+                id: 'normal',
+                title: 'Стандартный срок',
+                desc: 'Спокойный, предсказуемый темп работы с тщательной проверкой всех деталей и без доплат за срочность.',
+                multiplier: 1,
+                speedFactor: 1,
+                badge: '×1.0'
+            },
+            {
+                id: 'urgent',
+                title: 'Ускоренно (+25% к стоимости)',
+                desc: 'Беру ваш проект в приоритет и уделяю ему максимум времени, в том числе вечерами и в выходные, чтобы сдать раньше.',
+                multiplier: 1.25,
+                speedFactor: 0.65,
+                badge: '+25%'
+            }
+        ];
+
+        // ============================================================
+        // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
+        // ============================================================
+        const DEFAULT_STATE = {
+            siteTypeId: 'landing',
+            designId: 'template',
+            pages: 1,
+            addonIds: ['responsive'],
+            urgencyId: 'normal',
+            currency: 'RUB'
+        };
+
+        let state = { ...DEFAULT_STATE, addonIds: ['responsive'] };
+
+        // ============================================================
+        // 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // ============================================================
+        function formatMoney(amountRub, currencyCode = state.currency) {
+            const cur = CURRENCIES[currencyCode];
+            const converted = Math.round(amountRub * cur.rate);
+            const formatted = converted.toLocaleString('ru-RU');
+            return currencyCode === 'RUB' ? `${formatted} ${cur.symbol}` : `${cur.symbol}${formatted}`;
+        }
+
+        function pluralizePages(n) {
+            const mod10 = n % 10;
+            const mod100 = n % 100;
+            if (mod10 === 1 && mod100 !== 11) return 'страница';
+            if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'страницы';
+            return 'страниц';
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function copyTextFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Смета скопирована — можно вставлять в чат!');
+            } catch (err) {
+                showToast('Не удалось скопировать автоматически');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // ============================================================
+        // 4. РАСЧЁТ СМЕТЫ
+        // ============================================================
+        function calculateEstimate() {
+            const siteType = SITE_TYPES.find(s => s.id === state.siteTypeId) || SITE_TYPES[0];
+            const design = DESIGN_OPTIONS.find(d => d.id === state.designId) || DESIGN_OPTIONS[0];
+            const urgency = URGENCY_OPTIONS.find(u => u.id === state.urgencyId) || URGENCY_OPTIONS[0];
+            const extraPages = Math.max(0, state.pages - 1);
+            const extraPagesCost = extraPages * EXTRA_PAGE_PRICE;
+
+            const selectedAddons = ADDONS.filter(a => a.included || state.addonIds.includes(a.id));
+            const addonsCost = selectedAddons.reduce((sum, a) => sum + a.price, 0);
+
+            const subtotal = siteType.price + design.price + extraPagesCost + addonsCost;
+            const total = Math.round(subtotal * urgency.multiplier);
+            const urgencyDelta = total - subtotal;
+
+            const baseDaysMin = siteType.daysMin + design.extraDays + Math.floor(extraPages * 0.5) + selectedAddons.reduce((s, a) => s + a.extraDays, 0);
+            const baseDaysMax = siteType.daysMax + design.extraDays + Math.ceil(extraPages * 0.8) + selectedAddons.reduce((s, a) => s + a.extraDays, 0);
+
+            const daysMin = Math.max(2, Math.round(baseDaysMin * urgency.speedFactor));
+            const daysMax = Math.max(daysMin + 1, Math.round(baseDaysMax * urgency.speedFactor));
+
+            return {
+                siteType,
+                design,
+                urgency,
+                extraPages,
+                extraPagesCost,
+                selectedAddons,
+                addonsCost,
+                subtotal,
+                urgencyDelta,
+                total,
+                daysMin,
+                daysMax
+            };
+        }
+
+        // ============================================================
+        // 5. РЕНДЕРИНГ ИНТЕРФЕЙСА
+        // ============================================================
+        function renderCurrencies() {
+            const container = document.getElementById('currency-switcher');
+            container.innerHTML = Object.keys(CURRENCIES).map(code => {
+                const isActive = state.currency === code;
+                return `
+                    <button type="button" data-currency="${code}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${isActive ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                        ${code}
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('button[data-currency]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.currency = btn.dataset.currency;
+                    renderAll();
+                });
+            });
+        }
+
+        function renderSiteTypes() {
+            const container = document.getElementById('site-types-container');
+            container.innerHTML = SITE_TYPES.map(item => {
+                const isActive = state.siteTypeId === item.id;
+                return `
+                    <button type="button" data-site-type="${item.id}" class="text-left p-4 rounded-2xl border-2 transition-all flex flex-col justify-between cursor-pointer ${isActive ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-bold text-slate-900 text-sm leading-snug">${item.title}</span>
+                                <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${isActive ? 'border-indigo-600' : 'border-slate-300'}">
+                                    ${isActive ? '<span class="w-2 h-2 rounded-full bg-indigo-600"></span>' : ''}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2 leading-relaxed">${item.desc}</p>
+                        </div>
+                        <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+                            <span class="font-extrabold text-sm ${isActive ? 'text-indigo-700' : 'text-slate-800'}">${formatMoney(item.price)}</span>
+                            <span class="text-[11px] font-medium text-slate-400">${item.daysMin}–${item.daysMax} дн.</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('button[data-site-type]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.siteTypeId = btn.dataset.siteType;
+                    renderSiteTypes();
+                    renderSummary();
+                });
+            });
+        }
+
+        function renderDesignOptions() {
+            const container = document.getElementById('design-container');
+            container.innerHTML = DESIGN_OPTIONS.map(item => {
+                const isActive = state.designId === item.id;
+                return `
+                    <button type="button" data-design="${item.id}" class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${isActive ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex-1">
+                                <div class="font-bold text-slate-900 text-sm">${item.title}</div>
+                                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.desc}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="font-extrabold text-sm ${item.price === 0 ? 'text-emerald-600' : (isActive ? 'text-indigo-700' : 'text-slate-800')}">
+                                    ${item.price === 0 ? '0 ₽' : `+${formatMoney(item.price)}`}
+                                </div>
+                                ${item.extraDays > 0 ? `<div class="text-[11px] text-slate-400 mt-0.5">+${item.extraDays} дн.</div>` : ''}
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('button[data-design]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.designId = btn.dataset.design;
+                    renderDesignOptions();
+                    renderSummary();
+                });
+            });
+        }
+
+        function renderAddons() {
+            const container = document.getElementById('addons-container');
+            container.innerHTML = ADDONS.map(item => {
+                const isChecked = item.included || state.addonIds.includes(item.id);
+                return `
+                    <label class="flex items-start gap-3 p-4 rounded-2xl border-2 transition-all cursor-pointer ${isChecked ? 'border-indigo-600 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                        <input type="checkbox" data-addon-id="${item.id}" ${isChecked ? 'checked' : ''} ${item.included ? 'disabled' : ''} class="mt-1 w-4 h-4 rounded accent-indigo-600 shrink-0 cursor-pointer">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-slate-900 text-sm leading-snug">${item.title}</div>
+                            <div class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.desc}</div>
+                            <div class="text-xs font-bold mt-2 ${item.included ? 'text-emerald-600' : (isChecked ? 'text-indigo-700' : 'text-slate-700')}">
+                                ${item.included ? 'Включено в базу (0 ₽)' : `+${formatMoney(item.price)}`}
+                            </div>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            container.querySelectorAll('input[data-addon-id]').forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const id = e.target.dataset.addonId;
+                    const addonObj = ADDONS.find(a => a.id === id);
+                    if (addonObj && addonObj.included) {
+                        e.target.checked = true;
+                        return;
+                    }
+                    if (e.target.checked) {
+                        if (!state.addonIds.includes(id)) state.addonIds.push(id);
+                    } else {
+                        state.addonIds = state.addonIds.filter(x => x !== id);
+                    }
+                    renderAddons();
+                    renderSummary();
+                });
+            });
+        }
+
+        function renderUrgency() {
+            const container = document.getElementById('urgency-container');
+            container.innerHTML = URGENCY_OPTIONS.map(item => {
+                const isActive = state.urgencyId === item.id;
+                return `
+                    <button type="button" data-urgency="${item.id}" class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${isActive ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-slate-900 text-sm">${item.title}</span>
+                            <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${item.badge}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.desc}</p>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('button[data-urgency]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.urgencyId = btn.dataset.urgency;
+                    renderUrgency();
+                    renderSummary();
+                });
+            });
+        }
+
+        function renderPages() {
+            document.getElementById('pages-slider').value = state.pages;
+            document.getElementById('pages-count-display').textContent = state.pages;
+            document.getElementById('pages-word-display').textContent = pluralizePages(state.pages);
+            document.getElementById('extra-page-rate-label').textContent = `+${formatMoney(EXTRA_PAGE_PRICE)}`;
+        }
+
+        function renderSummary() {
+            const est = calculateEstimate();
+            const rows = [
+                { label: est.siteType.title, value: formatMoney(est.siteType.price) },
+                { label: `Дизайн: ${est.design.title}`, value: est.design.price === 0 ? 'Включено' : `+${formatMoney(est.design.price)}` }
+            ];
+
+            if (est.extraPages > 0) {
+                rows.push({
+                    label: `Доп. страницы (${est.extraPages} шт.)`,
+                    value: `+${formatMoney(est.extraPagesCost)}`
+                });
+            }
+
+            est.selectedAddons.forEach(addon => {
+                rows.push({
+                    label: addon.title,
+                    value: addon.included ? 'Включено' : `+${formatMoney(addon.price)}`
+                });
+            });
+
+            if (est.urgencyDelta > 0) {
+                rows.push({
+                    label: 'Наценка за срочность (+25%)',
+                    value: `+${formatMoney(est.urgencyDelta)}`,
+                    highlight: true
+                });
+            }
+
+            const breakdownEl = document.getElementById('summary-breakdown');
+            breakdownEl.innerHTML = rows.map(r => `
+                <div class="flex items-start justify-between gap-3">
+                    <span class="${r.highlight ? 'text-amber-700 font-medium' : 'text-slate-600'} leading-snug">${r.label}</span>
+                    <span class="font-semibold whitespace-nowrap ${r.highlight ? 'text-amber-700' : 'text-slate-900'}">${r.value}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('summary-total').textContent = formatMoney(est.total);
+            document.getElementById('summary-days-badge').textContent = `${est.daysMin}–${est.daysMax} дн.`;
+            document.getElementById('currency-note').textContent = CURRENCIES[state.currency].note;
+        }
+
+        function buildEstimateText() {
+            const est = calculateEstimate();
+            const lines = [
+                '📋 Предварительный расчёт стоимости сайта:',
+                `• Тип проекта: ${est.siteType.title} (${formatMoney(est.siteType.price)})`,
+                `• Дизайн: ${est.design.title} (${est.design.price === 0 ? '0' : `+${formatMoney(est.design.price)}`})`,
+                `• Количество страниц: ${state.pages} ${pluralizePages(state.pages)}${est.extraPages > 0 ? ` (+${formatMoney(est.extraPagesCost)})` : ''}`
+            ];
+
+            if (est.selectedAddons.length > 0) {
+                lines.push('• Доп. услуги:');
+                est.selectedAddons.forEach(a => {
+                    lines.push(`  - ${a.title} (${a.included ? 'Включено' : `+${formatMoney(a.price)}`})`);
+                });
+            }
+
+            lines.push(`• Срочность: ${est.urgency.title} (${est.urgency.badge})`);
+            lines.push(`• Ориентировочный срок: ${est.daysMin}–${est.daysMax} дней`);
+            lines.push(`💰 Итого: ${formatMoney(est.total)}`);
+
+            return lines.join('\n');
+        }
+
+        function renderAll() {
+            renderCurrencies();
+            renderSiteTypes();
+            renderDesignOptions();
+            renderPages();
+            renderAddons();
+            renderUrgency();
+            renderSummary();
+        }
+
+        // ============================================================
+        // 6. ИНИЦИАЛИЗАЦИЯ И ОБРАБОТЧИКИ СОБЫТИЙ
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+
+            // Слайдер страниц
+            document.getElementById('pages-slider').addEventListener('input', (e) => {
+                state.pages = parseInt(e.target.value, 10) || 1;
+                renderPages();
+                renderSummary();
+            });
+
+            // Кнопка "Скопировать расчёт"
+            document.getElementById('copy-estimate-btn').addEventListener('click', () => {
+                copyTextFallback(buildEstimateText());
+            });
+
+            // Кнопка "Сбросить"
+            document.getElementById('reset-btn').addEventListener('click', () => {
+                state = { ...DEFAULT_STATE, addonIds: ['responsive'], currency: state.currency };
+                renderAll();
+                showToast('Параметры сброшены');
+            });
+
+            // Модальное окно заявки
+            const modal = document.getElementById('order-modal');
+            const openModal = () => {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.getElementById('open-modal-btn').addEventListener('click', openModal);
+            document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            // Отправка формы
+            document.getElementById('order-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('client-name').value.trim();
+                const contact = document.getElementById('client-contact').value.trim();
+                const comment = document.getElementById('client-comment').value.trim();
+
+                const fullMessage = [
+                    `Заявка от: ${name}`,
+                    `Контакт: ${contact}`,
+                    comment ? `Комментарий: ${comment}` : '',
+                    '',
+                    buildEstimateText()
+                ].filter(Boolean).join('\n');
+
+                copyTextFallback(fullMessage);
+                closeModal();
+                e.target.reset();
+                showToast('Заявка сформирована и скопирована!');
+            });
+        });
+    </script>
+</body>
+</html>
