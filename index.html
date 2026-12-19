@@ -4,8 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Калькулятор стоимости разработки сайта</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script> 
+    <meta name="description" content="Онлайн-калькулятор стоимости разработки сайта: выберите тип сайта, дизайн, количество страниц и доп. услуги — смета и сроки считаются сразу.">
+    <meta name="theme-color" content="#4f46e5">
+    <!-- Превью ссылки в мессенджерах -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Калькулятор стоимости разработки сайта">
+    <meta property="og:description" content="Соберите параметры сайта и сразу увидите ориентировочную смету и сроки.">
+    <meta property="og:locale" content="ru_RU">
+    <!-- Иконка вкладки -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E">
+    <!-- Tailwind CSS (для боевого сайта лучше собрать CSS через Tailwind CLI) -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,29 +24,44 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #f8fafc;
         }
-        /* Плавная прокрутка */
-        html {
-            scroll-behavior: smooth;
+        html { scroll-behavior: smooth; }
+        input[type="range"] { accent-color: #4f46e5; }
+        input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
+        button:focus-visible, a:focus-visible, input:focus-visible, label:focus-within {
+            outline: 2px solid #4f46e5;
+            outline-offset: 2px;
         }
-        /* Кастомный ползунок */
-        input[type="range"] {
-            accent-color: #4f46e5;
+        .print-only { display: none; }
+
+        /* Печать / сохранение сметы в PDF: остаётся только блок сметы */
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: #fff !important; }
+            aside { grid-column: 1 / -1 !important; position: static !important; width: 100% !important; }
+            aside > div { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+            #summary-breakdown { max-height: none !important; overflow: visible !important; }
+            .print-header { background: #fff !important; color: #111 !important; border-bottom: 1px solid #cbd5e1; }
+            .print-header * { color: #111 !important; background: transparent !important; border-color: #cbd5e1 !important; }
         }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- ВЕРХНЯЯ ПАНЕЛЬ (HEADER) -->
-    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <header class="no-print sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0" aria-hidden="true">
                     &lt;/&gt;
                 </div>
                 <span class="font-bold text-slate-900 text-base sm:text-lg truncate">WebCalc • Junior Dev</span>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <a id="portfolio-link" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-indigo-600 hover:bg-indigo-50 transition-colors">
+                    Портфолио
+                </a>
                 <!-- Переключатель валют -->
                 <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/70" id="currency-switcher" role="group" aria-label="Выбор валюты">
                     <!-- Заполняется через JS -->
@@ -54,7 +78,7 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
 
         <!-- HERO-СЕКЦИЯ -->
-        <section class="max-w-3xl mb-8 sm:mb-10">
+        <section class="no-print max-w-3xl mb-8 sm:mb-10">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold mb-4">
                 <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
                 Честные цены без агентских наценок • Junior-разработчик
@@ -63,15 +87,15 @@
                 Калькулятор стоимости разработки сайта
             </h1>
             <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
-                Я — начинающий веб-разработчик, работаю на результат и сильное портфолио. Выберите нужные параметры, чтобы сразу увидеть понятную смету и сроки. Все цены ниже — финальные, без скрытых платежей.
+                Я — начинающий веб-разработчик, работаю на результат и сильное портфолио. Выберите нужные параметры, чтобы сразу увидеть ориентировочную смету и сроки. Точную стоимость фиксирую перед стартом, после короткого обсуждения задачи, и дальше она не меняется.
             </p>
         </section>
 
         <!-- Блок преимуществ работы с джуном -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <section class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
                 <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <div>
                     <div class="font-bold text-slate-900 text-sm">Цены ниже студийных</div>
@@ -80,7 +104,7 @@
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
                 <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
                 </div>
                 <div>
                     <div class="font-bold text-slate-900 text-sm">Прямой контакт</div>
@@ -89,7 +113,7 @@
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
                 <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
                 <div>
                     <div class="font-bold text-slate-900 text-sm">Поэтапная оплата</div>
@@ -98,7 +122,7 @@
             </div>
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-start gap-3">
                 <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
                 </div>
                 <div>
                     <div class="font-bold text-slate-900 text-sm">Чистый код и доступы</div>
@@ -111,18 +135,18 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
             <!-- ЛЕВАЯ КОЛОНКА (8 cols) -->
-            <div class="lg:col-span-8 space-y-8">
+            <div class="no-print lg:col-span-8 space-y-8">
 
                 <!-- ШАГ 1: Тип сайта -->
                 <section class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-sm">
                     <div class="flex items-center gap-3 mb-5">
                         <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">1</span>
                         <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Тип сайта</h2>
+                            <h2 id="step1-title" class="text-lg sm:text-xl font-bold text-slate-900">Тип сайта</h2>
                             <p class="text-sm text-slate-500">Выберите формат проекта, который лучше всего решает вашу задачу</p>
                         </div>
                     </div>
-                    <div id="site-types-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div id="site-types-container" role="radiogroup" aria-labelledby="step1-title" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <!-- Карточки рендерятся из JS -->
                     </div>
                 </section>
@@ -132,11 +156,11 @@
                     <div class="flex items-center gap-3 mb-5">
                         <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">2</span>
                         <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Уровень дизайна</h2>
+                            <h2 id="step2-title" class="text-lg sm:text-xl font-bold text-slate-900">Уровень дизайна</h2>
                             <p class="text-sm text-slate-500">От быстрой адаптации шаблона до индивидуального макета в Figma</p>
                         </div>
                     </div>
-                    <div id="design-container" class="grid grid-cols-1 gap-3.5">
+                    <div id="design-container" role="radiogroup" aria-labelledby="step2-title" class="grid grid-cols-1 gap-3.5">
                         <!-- Карточки рендерятся из JS -->
                     </div>
                 </section>
@@ -147,8 +171,8 @@
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">3</span>
                             <div>
-                                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Количество страниц / разделов</h2>
-                                <p class="text-sm text-slate-500">Первая страница включена, каждая дополнительная — <span id="extra-page-rate-label" class="font-medium text-slate-700">+1 500 ₽</span></p>
+                                <h2 class="text-lg sm:text-xl font-bold text-slate-900"><label for="pages-slider">Количество страниц / разделов</label></h2>
+                                <p id="pages-subtitle" class="text-sm text-slate-500"></p>
                             </div>
                         </div>
                         <div class="flex items-baseline gap-2 bg-indigo-50 px-4 py-2 rounded-2xl border border-indigo-100 self-start sm:self-auto">
@@ -156,15 +180,9 @@
                             <span id="pages-word-display" class="text-sm font-semibold text-indigo-900">страница</span>
                         </div>
                     </div>
-                    <div class="px-1">
+                    <div class="px-3">
                         <input type="range" id="pages-slider" min="1" max="20" value="1" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer">
-                        <div class="flex justify-between text-xs text-slate-400 font-medium mt-2">
-                            <span>1 стр.</span>
-                            <span>5 стр.</span>
-                            <span>10 стр.</span>
-                            <span>15 стр.</span>
-                            <span>20 стр.</span>
-                        </div>
+                        <div id="pages-ticks" class="relative h-5 mt-2 text-xs text-slate-500 font-medium" aria-hidden="true"></div>
                     </div>
                 </section>
 
@@ -174,7 +192,7 @@
                         <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">4</span>
                         <div>
                             <h2 class="text-lg sm:text-xl font-bold text-slate-900">Дополнительные услуги</h2>
-                            <p class="text-sm text-slate-500">Отметьте всё, что пригодится для запуска и продвижения сайта</p>
+                            <p class="text-sm text-slate-500">Отметьте всё, что пригодится для запуска и продвижения. Пометкой «Рекомендуем» выделено то, что чаще всего нужно для выбранного типа сайта.</p>
                         </div>
                     </div>
                     <div id="addons-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -187,11 +205,11 @@
                     <div class="flex items-center gap-3 mb-5">
                         <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-sm font-bold flex items-center justify-center shrink-0">5</span>
                         <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Сроки выполнения</h2>
+                            <h2 id="step5-title" class="text-lg sm:text-xl font-bold text-slate-900">Сроки выполнения</h2>
                             <p class="text-sm text-slate-500">Выберите комфортный темп разработки</p>
                         </div>
                     </div>
-                    <div id="urgency-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div id="urgency-container" role="radiogroup" aria-labelledby="step5-title" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <!-- Карточки рендерятся из JS -->
                     </div>
                 </section>
@@ -200,27 +218,28 @@
             <!-- ПРАВАЯ КОЛОНКА: STICKY СМЕТА (4 cols) -->
             <aside class="lg:col-span-4 lg:sticky lg:top-24">
                 <div class="bg-white rounded-3xl border border-slate-200/90 shadow-lg shadow-slate-200/50 overflow-hidden">
-                    <div class="bg-slate-900 px-6 py-5 text-white">
+                    <div class="print-header bg-slate-900 px-6 py-5 text-white">
                         <div class="flex items-center justify-between">
                             <h3 class="text-lg font-bold">Предварительная смета</h3>
                             <span id="summary-days-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
                                 5–8 дн.
                             </span>
                         </div>
-                        <p class="text-xs text-slate-400 mt-1">Расчёт обновляется автоматически при выборе опций</p>
+                        <p class="no-print text-xs text-slate-400 mt-1">Расчёт обновляется автоматически при выборе опций</p>
+                        <p class="print-only text-xs mt-1">Ориентировочный расчёт стоимости разработки сайта от <span id="print-date"></span>. Точная цена фиксируется перед стартом работ.</p>
                     </div>
 
                     <div class="p-6">
                         <!-- Детализация -->
-                        <div id="summary-breakdown" class="space-y-3 text-sm border-b border-slate-100 pb-5 mb-5 max-h-72 overflow-y-auto pr-1">
+                        <div id="summary-breakdown" class="space-y-3 text-sm border-b border-slate-100 pb-5 mb-5 max-h-72 overflow-y-auto pr-1" aria-live="polite">
                             <!-- Строки сметы из JS -->
                         </div>
 
                         <!-- Итоговая стоимость -->
                         <div class="mb-6">
                             <div class="flex items-baseline justify-between">
-                                <span class="text-sm font-medium text-slate-500">Итоговая стоимость</span>
-                                <span id="currency-note" class="text-[11px] text-slate-400"></span>
+                                <span class="text-sm font-medium text-slate-500">Ориентировочная стоимость</span>
+                                <span id="currency-note" class="text-[11px] text-slate-500"></span>
                             </div>
                             <div id="summary-total" class="text-3xl sm:text-4xl font-extrabold text-indigo-600 tracking-tight mt-1">
                                 15 000 ₽
@@ -228,18 +247,26 @@
                         </div>
 
                         <!-- Кнопки действий -->
-                        <div class="space-y-3">
+                        <div class="no-print space-y-3">
                             <button id="open-modal-btn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-indigo-200 transition-all cursor-pointer">
                                 Оставить заявку с этой сметой
                             </button>
                             <button id="copy-estimate-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200/80 active:scale-[0.99] text-slate-800 font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                                 Скопировать расчёт для чата
                             </button>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button id="copy-link-btn" type="button" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-xs transition-all cursor-pointer">
+                                    Ссылка на эту смету
+                                </button>
+                                <button id="print-btn" type="button" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-xs transition-all cursor-pointer">
+                                    Скачать в PDF
+                                </button>
+                            </div>
                         </div>
 
-                        <p class="text-[11px] text-slate-400 text-center mt-4 leading-relaxed">
-                            Итоговая цена фиксируется перед стартом работы после короткого созвона или переписки в Telegram.
+                        <p class="no-print text-[11px] text-slate-500 text-center mt-4 leading-relaxed">
+                            Это ориентировочный расчёт. Итоговая цена фиксируется перед стартом работы после короткого созвона или переписки в Telegram.
                         </p>
                     </div>
                 </div>
@@ -248,7 +275,7 @@
     </main>
 
     <!-- ПОДВАЛ -->
-    <footer class="border-t border-slate-200 bg-white mt-12">
+    <footer class="no-print border-t border-slate-200 bg-white mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <span>© 2026 WebCalc • Прозрачный расчёт стоимости сайта</span>
             <span>Сделано с заботой о понятных сметах для клиентов</span>
@@ -256,61 +283,92 @@
     </footer>
 
     <!-- МОДАЛЬНОЕ ОКНО ЗАЯВКИ -->
-    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
+    <div id="order-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative max-h-full overflow-y-auto">
             <button id="close-modal-btn" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer" aria-label="Закрыть">
                 ✕
             </button>
-            <h3 class="text-xl font-bold text-slate-900">Обсудить проект</h3>
-            <p class="text-sm text-slate-500 mt-1">Оставьте контакты — заявка со всей сметой сразу придёт мне на почту.</p>
 
-            <form id="order-form" class="mt-5 space-y-4">
+            <div id="modal-head">
+                <h3 id="modal-title" class="text-xl font-bold text-slate-900">Обсудить проект</h3>
+                <p class="text-sm text-slate-500 mt-1">Оставьте контакты — заявка со всей сметой сразу придёт мне на почту.</p>
+            </div>
+
+            <form id="order-form" class="mt-5 space-y-4" novalidate>
                 <div>
                     <label for="client-name" class="block text-xs font-semibold text-slate-700 mb-1">Ваше имя</label>
-                    <input type="text" id="client-name" required placeholder="Например, Алексей" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                    <input type="text" id="client-name" required autocomplete="name" placeholder="Например, Алексей" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                    <p id="name-error" class="hidden text-xs text-rose-600 mt-1" role="alert"></p>
                 </div>
                 <div>
                     <label for="client-contact" class="block text-xs font-semibold text-slate-700 mb-1">Telegram / Телефон / Email</label>
-                    <input type="text" id="client-contact" required placeholder="@username или +7 999 000-00-00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                    <input type="text" id="client-contact" required autocomplete="off" placeholder="@username или +7 999 000-00-00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                    <p id="contact-error" class="hidden text-xs text-rose-600 mt-1" role="alert"></p>
                 </div>
                 <div>
                     <label for="client-comment" class="block text-xs font-semibold text-slate-700 mb-1">Коротко о задаче (необязательно)</label>
                     <textarea id="client-comment" rows="3" placeholder="Расскажите пару слов о вашем бизнесе или идее..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm resize-none"></textarea>
                 </div>
+                <!-- Honeypot Web3Forms: скрытое поле-ловушка для ботов, человек его не видит -->
+                <input type="checkbox" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
                 <button id="submit-order-btn" type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm transition-colors cursor-pointer">
                     Отправить заявку
                 </button>
             </form>
+
+            <!-- Экран подтверждения после отправки -->
+            <div id="order-success" class="hidden text-center py-2">
+                <div class="mx-auto w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-bold" aria-hidden="true">✓</div>
+                <h3 class="text-xl font-bold text-slate-900 mt-4">Заявка отправлена</h3>
+                <p id="success-text" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+                <a id="success-telegram" href="#" target="_blank" rel="noopener" class="hidden mt-5 inline-flex items-center justify-center w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm transition-colors">
+                    Написать в Telegram
+                </a>
+                <button id="success-close-btn" type="button" class="mt-3 w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-colors cursor-pointer">
+                    Закрыть
+                </button>
+            </div>
         </div>
     </div>
 
     <!-- TOAST-УВЕДОМЛЕНИЕ -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+    <div id="toast" role="status" aria-live="polite" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
         Уведомление
     </div>
 
     <!-- ОСНОВНАЯ ЛОГИКА КАЛЬКУЛЯТОРА -->
     <script>
         // ============================================================
-        // 0. НАСТРОЙКА ПОЧТЫ (Web3Forms) — ваша почта скрыта от F12!
-        // Получите бесплатный ключ на https://web3forms.com/ (введите свой email)
-        // и вставьте его вместо текста ниже:
+        // 0. НАСТРОЙКИ
         // ============================================================
+        // Ключ Web3Forms. Он публичный по задумке сервиса (это не секрет),
+        // защита от спама настраивается в панели Web3Forms и через honeypot в форме.
         const WEB3FORMS_ACCESS_KEY = 'd901e38f-24da-4978-9435-65bef3cf7008';
+
+        const TELEGRAM_USERNAME = '';      // Ваш Telegram без @, например 'ivan_dev'. Пусто = кнопка скрыта
+        const PORTFOLIO_URL = '';          // Ссылка на портфолио/GitHub. Пусто = ссылка скрыта
+        const RESPONSE_TIME_TEXT = 'в течение суток'; // Что обещаете клиенту после заявки
+        const METRIKA_ID = 0;              // Номер счётчика Яндекс.Метрики. 0 = аналитика выключена
 
         // ============================================================
         // 1. КОНФИГУРАЦИЯ ДАННЫХ И ЦЕН (тарифы Junior-разработчика, RUB)
         // ============================================================
-        const EXTRA_PAGE_PRICE = 1500; // Стоимость 1 доп. страницы сверх первой
+        const EXTRA_PAGE_PRICE = 1500; // Стоимость 1 доп. страницы сверх включённых в тип сайта
+        const MAX_PAGES = 20;
 
-        // Курсы валют (примерные ориентиры)
+        // Курсы валют: значения по умолчанию, при загрузке обновляются по данным ЦБ РФ
         const CURRENCIES = {
-            RUB: { symbol: '₽', rate: 1, label: '₽ RUB', note: '' },
-            USD: { symbol: '$', rate: 1 / 95, label: '$ USD', note: 'Курс ~95 ₽/$' },
-            EUR: { symbol: '€', rate: 1 / 103, label: '€ EUR', note: 'Курс ~103 ₽/€' }
+            RUB: { symbol: '₽', rate: 1, note: '' },
+            USD: { symbol: '$', rate: 1 / 95, note: 'Курс ~95 ₽/$, ориентировочно' },
+            EUR: { symbol: '€', rate: 1 / 103, note: 'Курс ~103 ₽/€, ориентировочно' }
         };
 
-        // Типы сайтов с развернутыми описаниями
+        // Типы сайтов. requiredAddons — доп. услуги, которые обязательны для этого типа:
+        // они всегда отмечены, их цена и сроки уже вшиты в цену типа (в смете показываются как «Включено»).
+        // Список можно менять: добавьте id услуги из ADDONS в requiredAddons нужного типа.
+        // includedPages — сколько страниц уже входит в цену.
+        // fixedPages — количество страниц менять нельзя (лендинг).
+        // recommended — какие доп. услуги чаще всего нужны для этого типа.
         const SITE_TYPES = [
             {
                 id: 'landing',
@@ -318,7 +376,11 @@
                 desc: 'Продающая страница под одну услугу, товар или акцию. Включает структуру смыслов, блоки преимуществ, отзывы, ответы на вопросы и форму заявки. Идеально для запуска рекламы и быстрого получения первых клиентов.',
                 price: 15000,
                 daysMin: 5,
-                daysMax: 8
+                daysMax: 8,
+                includedPages: 1,
+                fixedPages: true,
+                requiredAddons: ['forms'], // форма заявки входит в лендинг по описанию
+                recommended: ['analytics', 'seo', 'hosting']
             },
             {
                 id: 'portfolio',
@@ -326,7 +388,9 @@
                 desc: 'Аккуратный многостраничник для специалиста, мастера или небольшого бизнеса. Разделы «Обо мне», «Услуги», «Кейсы/Портфолио» и «Контакты». Помогает красиво презентовать себя и вызывать доверие у заказчиков.',
                 price: 22000,
                 daysMin: 7,
-                daysMax: 12
+                daysMax: 12,
+                includedPages: 5,
+                recommended: ['forms', 'seo', 'hosting', 'content']
             },
             {
                 id: 'corporate',
@@ -334,7 +398,10 @@
                 desc: 'Полноценное представительство компании в сети: главная, каталог услуг, страница о компании, блог/новости, кейсы и контакты. Укрепляет имидж бренда и удобно структурирует всю информацию для ваших клиентов.',
                 price: 38000,
                 daysMin: 14,
-                daysMax: 21
+                daysMax: 21,
+                includedPages: 6,
+                requiredAddons: ['cms'], // блог/новости нужно чем-то вести
+                recommended: ['seo', 'analytics', 'forms', 'content']
             },
             {
                 id: 'ecommerce',
@@ -342,7 +409,10 @@
                 desc: 'Онлайн-витрина для продажи товаров: каталог с категориями и фильтрами, карточки товаров с фото и описаниями, корзина и удобное оформление заказа. Отличное решение для старта онлайн-продаж без сложных переплат.',
                 price: 55000,
                 daysMin: 20,
-                daysMax: 30
+                daysMax: 30,
+                includedPages: 6,
+                requiredAddons: ['cms'], // каталог и карточки товаров нужно как-то редактировать
+                recommended: ['payment', 'content', 'seo', 'hosting']
             },
             {
                 id: 'webapp',
@@ -350,7 +420,9 @@
                 desc: 'Интерактивный инструмент под вашу идею: онлайн-калькулятор, квиз для сбора лидов, личный кабинет или первая рабочая версия стартапа (MVP). Позволяет быстро протестировать спрос на продукт с реальными пользователями.',
                 price: 45000,
                 daysMin: 15,
-                daysMax: 25
+                daysMax: 25,
+                includedPages: 3,
+                recommended: ['forms', 'hosting', 'analytics']
             },
             {
                 id: 'redesign',
@@ -358,32 +430,37 @@
                 desc: 'Обновление устаревшего дизайна, исправление ошибок в вёрстке, добавление новых блоков или ускорение загрузки. Подойдёт, если сайт уже есть, но выглядит несовременно или плохо работает на смартфонах.',
                 price: 10000,
                 daysMin: 3,
-                daysMax: 7
+                daysMax: 7,
+                includedPages: 3,
+                recommended: ['seo', 'analytics', 'animations']
             }
         ];
 
-        // Уровни дизайна
+        // Уровни дизайна. notFor — типы сайтов, для которых вариант не подходит.
         const DESIGN_OPTIONS = [
             {
                 id: 'template',
                 title: 'Шаблон / адаптация под ваш бренд',
                 desc: 'Берём проверенную современную структуру и аккуратно адаптируем цвета, шрифты, логотип и фотографии под ваш бизнес. Самый быстрый и бюджетный вариант для уверенного старта.',
                 price: 0,
-                extraDays: 0
+                extraDays: 0,
+                notFor: ['redesign']
             },
             {
                 id: 'custom',
                 title: 'Базовый кастомный по референсам',
                 desc: 'Вы показываете 2–3 сайта, которые вам нравятся по стилю, а я собираю уникальный интерфейс на основе лучших идей и визуальных решений с учётом вашей ниши и целевой аудитории.',
                 price: 7000,
-                extraDays: 3
+                extraDays: 3,
+                notFor: []
             },
             {
                 id: 'figma',
                 title: 'Проработанный UI/UX с макетом в Figma',
                 desc: 'Сначала рисую и согласовываю с вами полный интерактивный макет всех страниц в Figma (с продуманной логикой и акцентами), и только потом переношу в код. Вы заранее видите, как будет выглядеть готовый сайт.',
                 price: 15000,
-                extraDays: 6
+                extraDays: 6,
+                notFor: []
             }
         ];
 
@@ -476,39 +553,124 @@
             }
         ];
 
-        // Срочность
+        // Срочность. Наценка и бейдж считаются из multiplier, дублировать их текстом не нужно.
         const URGENCY_OPTIONS = [
             {
                 id: 'normal',
                 title: 'Стандартный срок',
                 desc: 'Спокойный, предсказуемый темп работы с тщательной проверкой всех деталей и без доплат за срочность.',
                 multiplier: 1,
-                speedFactor: 1,
-                badge: '×1.0'
+                speedFactor: 1
             },
             {
                 id: 'urgent',
-                title: 'Ускоренно (+25% к стоимости)',
-                desc: 'Беру ваш проект в приоритет и уделяю ему максимум времени, в том числе вечерами и в выходные, чтобы сдать раньше.',
+                title: 'Ускоренно',
+                desc: 'Беру ваш проект в приоритет и уделяю ему максимум времени, в том числе вечерами и в выходные, чтобы сдать раньше. Сроки зависят и от того, как быстро вы согласуете макеты и пришлёте материалы.',
                 multiplier: 1.25,
-                speedFactor: 0.65,
-                badge: '+25%'
+                speedFactor: 0.75
             }
         ];
 
         // ============================================================
         // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
         // ============================================================
-        const DEFAULT_STATE = {
-            siteTypeId: 'landing',
-            designId: 'template',
-            pages: 1,
-            addonIds: ['responsive'],
-            urgencyId: 'normal',
-            currency: 'RUB'
-        };
+        function getDefaultState() {
+            return {
+                siteTypeId: 'landing',
+                designId: 'template',
+                pages: 1,
+                addonIds: [],
+                urgencyId: 'normal',
+                currency: 'RUB'
+            };
+        }
 
-        let state = { ...DEFAULT_STATE, addonIds: ['responsive'] };
+        let state = getDefaultState();
+
+        function currentType() {
+            return SITE_TYPES.find(s => s.id === state.siteTypeId) || SITE_TYPES[0];
+        }
+
+        // Услуга входит в стоимость: либо в базу для всех (адаптивность), либо обязательна для типа сайта
+        function isAddonIncluded(addon, type = currentType()) {
+            return !!addon.included || (type.requiredAddons || []).includes(addon.id);
+        }
+
+        function isDesignDisabled(design, type) {
+            return design.notFor.includes(type.id);
+        }
+
+        function urgencyBadge(u) {
+            return u.multiplier === 1 ? 'без наценки' : `+${Math.round((u.multiplier - 1) * 100)}%`;
+        }
+
+        // Приводит состояние к допустимому виду (после клика, сброса или чтения из URL)
+        function normalizeState() {
+            if (!SITE_TYPES.some(s => s.id === state.siteTypeId)) state.siteTypeId = SITE_TYPES[0].id;
+            const type = currentType();
+
+            const design = DESIGN_OPTIONS.find(d => d.id === state.designId);
+            if (!design || isDesignDisabled(design, type)) {
+                state.designId = DESIGN_OPTIONS.find(d => !isDesignDisabled(d, type)).id;
+            }
+
+            const minPages = type.includedPages;
+            const maxPages = type.fixedPages ? type.includedPages : MAX_PAGES;
+            let pages = parseInt(state.pages, 10);
+            if (isNaN(pages)) pages = minPages;
+            state.pages = Math.min(maxPages, Math.max(minPages, pages));
+
+            const validAddons = ADDONS.filter(a => !a.included).map(a => a.id);
+            state.addonIds = [...new Set(state.addonIds)].filter(id => validAddons.includes(id));
+
+            if (!URGENCY_OPTIONS.some(u => u.id === state.urgencyId)) state.urgencyId = URGENCY_OPTIONS[0].id;
+            if (!CURRENCIES[state.currency]) state.currency = 'RUB';
+        }
+
+        // --- Состояние в адресной строке (чтобы можно было поделиться ссылкой на смету) ---
+        function stateToQuery() {
+            const def = getDefaultState();
+            const type = currentType();
+            const p = new URLSearchParams();
+            if (state.siteTypeId !== def.siteTypeId) p.set('t', state.siteTypeId);
+            if (state.designId !== def.designId) p.set('d', state.designId);
+            if (state.pages !== type.includedPages) p.set('p', String(state.pages));
+            if (state.addonIds.length) p.set('a', state.addonIds.join(','));
+            if (state.urgencyId !== def.urgencyId) p.set('u', state.urgencyId);
+            if (state.currency !== def.currency) p.set('c', state.currency);
+            return p.toString();
+        }
+
+        function writeStateToUrl() {
+            try {
+                const qs = stateToQuery();
+                history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+            } catch (e) { /* в некоторых окружениях (file://, встроенные окна) это недоступно, не критично */ }
+        }
+
+        function buildShareUrl() {
+            const base = location.href.split('#')[0].split('?')[0];
+            const qs = stateToQuery();
+            return qs ? `${base}?${qs}` : base;
+        }
+
+        function readStateFromUrl() {
+            try {
+                const p = new URLSearchParams(location.search);
+                state = getDefaultState();
+                const t = p.get('t');
+                if (SITE_TYPES.some(s => s.id === t)) state.siteTypeId = t;
+                state.pages = currentType().includedPages;
+                if (p.has('p')) state.pages = parseInt(p.get('p'), 10);
+                if (p.has('d')) state.designId = p.get('d');
+                if (p.has('a')) state.addonIds = p.get('a').split(',').filter(Boolean);
+                if (p.has('u')) state.urgencyId = p.get('u');
+                if (p.has('c')) state.currency = p.get('c');
+            } catch (e) {
+                state = getDefaultState();
+            }
+            normalizeState();
+        }
 
         // ============================================================
         // 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
@@ -537,62 +699,117 @@
             window.__toastTimer = setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
                 toast.classList.remove('opacity-100', 'translate-y-0');
-            }, 2600);
+            }, 2800);
         }
 
-        function copyTextFallback(text) {
+        // Копирование: сначала современный API, затем запасной вариант. Возвращает true/false.
+        async function copyText(text) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                }
+            } catch (e) { /* пробуем запасной способ */ }
+
             const textarea = document.createElement('textarea');
             textarea.value = text;
+            textarea.setAttribute('readonly', '');
             textarea.style.position = 'fixed';
             textarea.style.left = '-9999px';
             document.body.appendChild(textarea);
             textarea.select();
+            let ok = false;
             try {
-                document.execCommand('copy');
-                showToast('Смета скопирована — можно вставлять в чат!');
-            } catch (err) {
-                showToast('Не удалось скопировать автоматически');
+                ok = document.execCommand('copy');
+            } catch (e) {
+                ok = false;
             } finally {
                 document.body.removeChild(textarea);
             }
+            return ok;
+        }
+
+        // Аналитика: цели в Яндекс.Метрике (если указан METRIKA_ID)
+        function loadMetrika(id) {
+            if (!id) return;
+            (function (m, e, t, r, i, k, a) {
+                m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+                m[i].l = 1 * new Date();
+                k = e.createElement(t); a = e.getElementsByTagName(t)[0];
+                k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+            })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+            window.ym(id, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+        }
+
+        function goal(name) {
+            try {
+                if (METRIKA_ID && typeof window.ym === 'function') window.ym(METRIKA_ID, 'reachGoal', name);
+            } catch (e) { /* аналитика не должна ломать калькулятор */ }
+        }
+
+        // Курсы валют ЦБ РФ (если запрос не удался, остаются значения по умолчанию)
+        async function loadRates() {
+            try {
+                const res = await fetch('https://www.cbr-xml-daily.ru/daily_json.js');
+                if (!res.ok) throw new Error('bad status');
+                const data = await res.json();
+                const apply = (code, sym) => {
+                    const v = data.Valute && data.Valute[code];
+                    if (!v) return;
+                    const rub = v.Value / v.Nominal;
+                    if (!(rub > 0)) return;
+                    CURRENCIES[code].rate = 1 / rub;
+                    CURRENCIES[code].note = `Курс ЦБ РФ: ${rub.toFixed(2).replace('.', ',')} ₽/${sym}`;
+                };
+                apply('USD', '$');
+                apply('EUR', '€');
+                if (state.currency !== 'RUB') renderAll();
+            } catch (e) { /* оставляем запасные курсы */ }
+        }
+
+        // Проверка контакта: email, @telegram, ссылка t.me или телефон
+        function normalizeContact(raw) {
+            const s = (raw || '').trim();
+            if (!s) return null;
+            if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return s;
+            if (/^@[A-Za-z][A-Za-z0-9_]{4,31}$/.test(s)) return s;
+            const tg = s.match(/^(?:https?:\/\/)?t\.me\/([A-Za-z][A-Za-z0-9_]{4,31})\/?$/i);
+            if (tg) return '@' + tg[1];
+            if (/^\+?[\d\s()\-]+$/.test(s)) {
+                const digits = s.replace(/\D/g, '');
+                if (digits.length >= 10 && digits.length <= 15) return s;
+            }
+            return null;
         }
 
         // ============================================================
         // 4. РАСЧЁТ СМЕТЫ
         // ============================================================
         function calculateEstimate() {
-            const siteType = SITE_TYPES.find(s => s.id === state.siteTypeId) || SITE_TYPES[0];
+            const siteType = currentType();
             const design = DESIGN_OPTIONS.find(d => d.id === state.designId) || DESIGN_OPTIONS[0];
             const urgency = URGENCY_OPTIONS.find(u => u.id === state.urgencyId) || URGENCY_OPTIONS[0];
-            const extraPages = Math.max(0, state.pages - 1);
+            const extraPages = Math.max(0, state.pages - siteType.includedPages);
             const extraPagesCost = extraPages * EXTRA_PAGE_PRICE;
 
-            const selectedAddons = ADDONS.filter(a => a.included || state.addonIds.includes(a.id));
-            const addonsCost = selectedAddons.reduce((sum, a) => sum + a.price, 0);
+            const selectedAddons = ADDONS.filter(a => isAddonIncluded(a, siteType) || state.addonIds.includes(a.id));
+            // Входящие в базу услуги не добавляют ни цену, ни дни (они уже учтены в типе сайта)
+            const addonsCost = selectedAddons.reduce((sum, a) => sum + (isAddonIncluded(a, siteType) ? 0 : a.price), 0);
+            const addonsDays = selectedAddons.reduce((s, a) => s + (isAddonIncluded(a, siteType) ? 0 : a.extraDays), 0);
 
             const subtotal = siteType.price + design.price + extraPagesCost + addonsCost;
             const total = Math.round(subtotal * urgency.multiplier);
             const urgencyDelta = total - subtotal;
 
-            const baseDaysMin = siteType.daysMin + design.extraDays + Math.floor(extraPages * 0.5) + selectedAddons.reduce((s, a) => s + a.extraDays, 0);
-            const baseDaysMax = siteType.daysMax + design.extraDays + Math.ceil(extraPages * 0.8) + selectedAddons.reduce((s, a) => s + a.extraDays, 0);
+            const baseDaysMin = siteType.daysMin + design.extraDays + Math.floor(extraPages * 0.5) + addonsDays;
+            const baseDaysMax = siteType.daysMax + design.extraDays + Math.ceil(extraPages * 0.8) + addonsDays;
 
             const daysMin = Math.max(2, Math.round(baseDaysMin * urgency.speedFactor));
             const daysMax = Math.max(daysMin + 1, Math.round(baseDaysMax * urgency.speedFactor));
 
             return {
-                siteType,
-                design,
-                urgency,
-                extraPages,
-                extraPagesCost,
-                selectedAddons,
-                addonsCost,
-                subtotal,
-                urgencyDelta,
-                total,
-                daysMin,
-                daysMax
+                siteType, design, urgency, extraPages, extraPagesCost,
+                selectedAddons, addonsCost, subtotal, urgencyDelta, total, daysMin, daysMax
             };
         }
 
@@ -604,7 +821,7 @@
             container.innerHTML = Object.keys(CURRENCIES).map(code => {
                 const isActive = state.currency === code;
                 return `
-                    <button type="button" data-currency="${code}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${isActive ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                    <button type="button" data-currency="${code}" aria-pressed="${isActive}" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${isActive ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
                         ${code}
                     </button>
                 `;
@@ -613,6 +830,7 @@
             container.querySelectorAll('button[data-currency]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     state.currency = btn.dataset.currency;
+                    writeStateToUrl();
                     renderAll();
                 });
             });
@@ -623,19 +841,20 @@
             container.innerHTML = SITE_TYPES.map(item => {
                 const isActive = state.siteTypeId === item.id;
                 return `
-                    <button type="button" data-site-type="${item.id}" class="text-left p-4 rounded-2xl border-2 transition-all flex flex-col justify-between cursor-pointer ${isActive ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                    <button type="button" role="radio" aria-checked="${isActive}" data-site-type="${item.id}" class="text-left p-4 rounded-2xl border-2 transition-all flex flex-col justify-between cursor-pointer ${isActive ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
                         <div>
                             <div class="flex items-start justify-between gap-2">
                                 <span class="font-bold text-slate-900 text-sm leading-snug">${item.title}</span>
-                                <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${isActive ? 'border-indigo-600' : 'border-slate-300'}">
+                                <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${isActive ? 'border-indigo-600' : 'border-slate-300'}" aria-hidden="true">
                                     ${isActive ? '<span class="w-2 h-2 rounded-full bg-indigo-600"></span>' : ''}
                                 </span>
                             </div>
                             <p class="text-xs text-slate-500 mt-2 leading-relaxed">${item.desc}</p>
+                            <p class="text-[11px] font-medium text-slate-600 mt-2">В цену входит: ${item.includedPages} ${pluralizePages(item.includedPages)}</p>
                         </div>
                         <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
                             <span class="font-extrabold text-sm ${isActive ? 'text-indigo-700' : 'text-slate-800'}">${formatMoney(item.price)}</span>
-                            <span class="text-[11px] font-medium text-slate-400">${item.daysMin}–${item.daysMax} дн.</span>
+                            <span class="text-[11px] font-medium text-slate-500">${item.daysMin}–${item.daysMax} дн.</span>
                         </div>
                     </button>
                 `;
@@ -644,55 +863,67 @@
             container.querySelectorAll('button[data-site-type]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     state.siteTypeId = btn.dataset.siteType;
-                    renderSiteTypes();
-                    renderSummary();
+                    state.pages = currentType().includedPages; // при смене типа возвращаем страницы к включённым
+                    normalizeState();
+                    writeStateToUrl();
+                    renderAll();
                 });
             });
         }
 
         function renderDesignOptions() {
             const container = document.getElementById('design-container');
+            const type = currentType();
             container.innerHTML = DESIGN_OPTIONS.map(item => {
                 const isActive = state.designId === item.id;
+                const disabled = isDesignDisabled(item, type);
                 return `
-                    <button type="button" data-design="${item.id}" class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${isActive ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                    <button type="button" role="radio" aria-checked="${isActive}" ${disabled ? 'disabled aria-disabled="true"' : ''} data-design="${item.id}" class="text-left p-4 rounded-2xl border-2 transition-all ${disabled ? 'opacity-50 cursor-not-allowed border-slate-200 bg-slate-50' : 'cursor-pointer ' + (isActive ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white')}">
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex-1">
                                 <div class="font-bold text-slate-900 text-sm">${item.title}</div>
                                 <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.desc}</p>
+                                ${disabled ? '<p class="text-xs font-semibold text-amber-700 mt-2">Не подходит для выбранного типа сайта</p>' : ''}
                             </div>
                             <div class="text-right shrink-0">
                                 <div class="font-extrabold text-sm ${item.price === 0 ? 'text-emerald-600' : (isActive ? 'text-indigo-700' : 'text-slate-800')}">
                                     ${item.price === 0 ? '0 ₽' : `+${formatMoney(item.price)}`}
                                 </div>
-                                ${item.extraDays > 0 ? `<div class="text-[11px] text-slate-400 mt-0.5">+${item.extraDays} дн.</div>` : ''}
+                                ${item.extraDays > 0 ? `<div class="text-[11px] text-slate-500 mt-0.5">+${item.extraDays} дн.</div>` : ''}
                             </div>
                         </div>
                     </button>
                 `;
             }).join('');
 
-            container.querySelectorAll('button[data-design]').forEach(btn => {
+            container.querySelectorAll('button[data-design]:not([disabled])').forEach(btn => {
                 btn.addEventListener('click', () => {
                     state.designId = btn.dataset.design;
-                    renderDesignOptions();
-                    renderSummary();
+                    normalizeState();
+                    writeStateToUrl();
+                    renderAll();
                 });
             });
         }
 
         function renderAddons() {
             const container = document.getElementById('addons-container');
+            const type = currentType();
             container.innerHTML = ADDONS.map(item => {
-                const isChecked = item.included || state.addonIds.includes(item.id);
+                const locked = isAddonIncluded(item, type);
+                const isChecked = locked || state.addonIds.includes(item.id);
+                const isRecommended = !locked && type.recommended.includes(item.id);
                 return `
-                    <label class="flex items-start gap-3 p-4 rounded-2xl border-2 transition-all cursor-pointer ${isChecked ? 'border-indigo-600 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'}">
-                        <input type="checkbox" data-addon-id="${item.id}" ${isChecked ? 'checked' : ''} ${item.included ? 'disabled' : ''} class="mt-1 w-4 h-4 rounded accent-indigo-600 shrink-0 cursor-pointer">
+                    <label class="flex items-start gap-3 p-4 rounded-2xl border-2 transition-all ${locked ? 'cursor-default' : 'cursor-pointer'} ${isChecked ? 'border-indigo-600 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                        <input type="checkbox" data-addon-id="${item.id}" ${isChecked ? 'checked' : ''} ${locked ? 'disabled' : ''} class="mt-1 w-4 h-4 rounded accent-indigo-600 shrink-0 ${locked ? 'cursor-default' : 'cursor-pointer'}">
                         <div class="flex-1 min-w-0">
-                            <div class="font-semibold text-slate-900 text-sm leading-snug">${item.title}</div>
+                            <div class="font-semibold text-slate-900 text-sm leading-snug">
+                                ${item.title}
+                                ${isRecommended ? '<span class="ml-1 align-middle px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold whitespace-nowrap">Рекомендуем</span>' : ''}
+                            </div>
                             <div class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.desc}</div>
-                            <div class="text-xs font-bold mt-2 ${item.included ? 'text-emerald-600' : (isChecked ? 'text-indigo-700' : 'text-slate-700')}">
-                                ${item.included ? 'Включено в базу (0 ₽)' : `+${formatMoney(item.price)}`}
+                            <div class="text-xs font-bold mt-2 ${locked ? 'text-emerald-600' : (isChecked ? 'text-indigo-700' : 'text-slate-700')}">
+                                ${item.included ? 'Включено в базу (0 ₽)' : (locked ? 'Обязательно для этого типа сайта: входит в стоимость (0 ₽)' : `+${formatMoney(item.price)}`)}
                             </div>
                         </div>
                     </label>
@@ -703,7 +934,7 @@
                 checkbox.addEventListener('change', (e) => {
                     const id = e.target.dataset.addonId;
                     const addonObj = ADDONS.find(a => a.id === id);
-                    if (addonObj && addonObj.included) {
+                    if (addonObj && isAddonIncluded(addonObj)) {
                         e.target.checked = true;
                         return;
                     }
@@ -712,8 +943,8 @@
                     } else {
                         state.addonIds = state.addonIds.filter(x => x !== id);
                     }
-                    renderAddons();
-                    renderSummary();
+                    writeStateToUrl();
+                    renderAll();
                 });
             });
         }
@@ -723,10 +954,10 @@
             container.innerHTML = URGENCY_OPTIONS.map(item => {
                 const isActive = state.urgencyId === item.id;
                 return `
-                    <button type="button" data-urgency="${item.id}" class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${isActive ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                    <button type="button" role="radio" aria-checked="${isActive}" data-urgency="${item.id}" class="text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${isActive ? 'border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'}">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-bold text-slate-900 text-sm">${item.title}</span>
-                            <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${item.badge}</span>
+                            <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${urgencyBadge(item)}</span>
                         </div>
                         <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.desc}</p>
                     </button>
@@ -736,17 +967,43 @@
             container.querySelectorAll('button[data-urgency]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     state.urgencyId = btn.dataset.urgency;
-                    renderUrgency();
-                    renderSummary();
+                    writeStateToUrl();
+                    renderAll();
                 });
             });
         }
 
         function renderPages() {
-            document.getElementById('pages-slider').value = state.pages;
+            const type = currentType();
+            const slider = document.getElementById('pages-slider');
+            const min = type.includedPages;
+            const max = type.fixedPages ? type.includedPages : MAX_PAGES;
+
+            slider.min = String(min);
+            slider.max = String(max);
+            slider.value = String(state.pages);
+            slider.disabled = min === max;
+
             document.getElementById('pages-count-display').textContent = state.pages;
             document.getElementById('pages-word-display').textContent = pluralizePages(state.pages);
-            document.getElementById('extra-page-rate-label').textContent = `+${formatMoney(EXTRA_PAGE_PRICE)}`;
+
+            document.getElementById('pages-subtitle').textContent = type.fixedPages
+                ? 'Лендинг — это одна страница. Нужно больше разделов? Выберите «Сайт-визитка» или «Корпоративный сайт».'
+                : `В стоимость включено ${min} ${pluralizePages(min)}, каждая дополнительная — +${formatMoney(EXTRA_PAGE_PRICE)}`;
+
+            // Подписи под ползунком, привязанные к реальным позициям
+            const ticksEl = document.getElementById('pages-ticks');
+            if (min === max) {
+                ticksEl.innerHTML = '';
+            } else {
+                const values = [min, ...[5, 10, 15, 20].filter(v => v > min && v <= max)];
+                if (!values.includes(max)) values.push(max);
+                ticksEl.innerHTML = values.map(v => {
+                    const pct = ((v - min) / (max - min)) * 100;
+                    const offset = (8 - pct * 0.16).toFixed(2); // поправка на ширину бегунка (16px)
+                    return `<span class="absolute -translate-x-1/2 whitespace-nowrap" style="left: calc(${pct}% + ${offset}px)">${v} стр.</span>`;
+                }).join('');
+            }
         }
 
         function renderSummary() {
@@ -766,13 +1023,13 @@
             est.selectedAddons.forEach(addon => {
                 rows.push({
                     label: addon.title,
-                    value: addon.included ? 'Включено' : `+${formatMoney(addon.price)}`
+                    value: isAddonIncluded(addon, est.siteType) ? 'Включено' : `+${formatMoney(addon.price)}`
                 });
             });
 
             if (est.urgencyDelta > 0) {
                 rows.push({
-                    label: 'Наценка за срочность (+25%)',
+                    label: `Наценка за срочность (${urgencyBadge(est.urgency)})`,
                     value: `+${formatMoney(est.urgencyDelta)}`,
                     highlight: true
                 });
@@ -796,25 +1053,35 @@
             const lines = [
                 '📋 Предварительный расчёт стоимости сайта:',
                 `• Тип проекта: ${est.siteType.title} (${formatMoney(est.siteType.price)})`,
-                `• Дизайн: ${est.design.title} (${est.design.price === 0 ? '0' : `+${formatMoney(est.design.price)}`})`,
-                `• Количество страниц: ${state.pages} ${pluralizePages(state.pages)}${est.extraPages > 0 ? ` (+${formatMoney(est.extraPagesCost)})` : ''}`
+                `• Дизайн: ${est.design.title} (${est.design.price === 0 ? 'включено' : `+${formatMoney(est.design.price)}`})`,
+                `• Количество страниц: ${state.pages} ${pluralizePages(state.pages)} (в цену включено ${est.siteType.includedPages}${est.extraPages > 0 ? `, доп. +${formatMoney(est.extraPagesCost)}` : ''})`
             ];
 
             if (est.selectedAddons.length > 0) {
                 lines.push('• Доп. услуги:');
                 est.selectedAddons.forEach(a => {
-                    lines.push(`  - ${a.title} (${a.included ? 'Включено' : `+${formatMoney(a.price)}`})`);
+                    lines.push(`  - ${a.title} (${isAddonIncluded(a, est.siteType) ? 'Включено' : `+${formatMoney(a.price)}`})`);
                 });
             }
 
-            lines.push(`• Срочность: ${est.urgency.title} (${est.urgency.badge})`);
+            lines.push(`• Срочность: ${est.urgency.title} (${urgencyBadge(est.urgency)})`);
             lines.push(`• Ориентировочный срок: ${est.daysMin}–${est.daysMax} дней`);
             lines.push(`💰 Итого: ${formatMoney(est.total)}`);
 
             return lines.join('\n');
         }
 
+        // Перерисовка всего интерфейса с сохранением клавиатурного фокуса
         function renderAll() {
+            const active = document.activeElement;
+            let selector = null;
+            if (active && active.dataset) {
+                const map = { addonId: 'data-addon-id', siteType: 'data-site-type', design: 'data-design', urgency: 'data-urgency', currency: 'data-currency' };
+                for (const key of Object.keys(map)) {
+                    if (active.dataset[key]) { selector = `[${map[key]}="${active.dataset[key]}"]`; break; }
+                }
+            }
+
             renderCurrencies();
             renderSiteTypes();
             renderDesignOptions();
@@ -822,77 +1089,220 @@
             renderAddons();
             renderUrgency();
             renderSummary();
+
+            if (selector) {
+                const el = document.querySelector(selector);
+                if (el && !el.disabled) el.focus({ preventScroll: true });
+            }
         }
 
         // ============================================================
         // 6. ИНИЦИАЛИЗАЦИЯ И ОБРАБОТЧИКИ СОБЫТИЙ
         // ============================================================
         document.addEventListener('DOMContentLoaded', () => {
+            loadMetrika(METRIKA_ID);
+            readStateFromUrl();
             renderAll();
+            loadRates();
+
+            if (PORTFOLIO_URL) {
+                const link = document.getElementById('portfolio-link');
+                link.href = PORTFOLIO_URL;
+                link.classList.remove('hidden');
+            }
 
             // Слайдер страниц
             document.getElementById('pages-slider').addEventListener('input', (e) => {
-                state.pages = parseInt(e.target.value, 10) || 1;
+                state.pages = parseInt(e.target.value, 10) || currentType().includedPages;
+                normalizeState();
                 renderPages();
                 renderSummary();
+                writeStateToUrl();
             });
 
             // Кнопка "Скопировать расчёт"
-            document.getElementById('copy-estimate-btn').addEventListener('click', () => {
-                copyTextFallback(buildEstimateText());
+            document.getElementById('copy-estimate-btn').addEventListener('click', async () => {
+                const ok = await copyText(buildEstimateText());
+                showToast(ok ? 'Смета скопирована — можно вставлять в чат!' : 'Не удалось скопировать автоматически');
+                if (ok) goal('copy_estimate');
+            });
+
+            // Кнопка "Ссылка на эту смету"
+            document.getElementById('copy-link-btn').addEventListener('click', async () => {
+                const ok = await copyText(buildShareUrl());
+                showToast(ok ? 'Ссылка на смету скопирована' : 'Не удалось скопировать ссылку');
+            });
+
+            // Кнопка "Скачать в PDF" (через печать браузера: «Сохранить как PDF»)
+            const setPrintDate = () => {
+                document.getElementById('print-date').textContent = new Date().toLocaleDateString('ru-RU');
+            };
+            window.addEventListener('beforeprint', setPrintDate);
+            document.getElementById('print-btn').addEventListener('click', () => {
+                setPrintDate();
+                goal('print_estimate');
+                window.print();
             });
 
             // Кнопка "Сбросить"
             document.getElementById('reset-btn').addEventListener('click', () => {
-                state = { ...DEFAULT_STATE, addonIds: ['responsive'], currency: state.currency };
+                state = { ...getDefaultState(), currency: state.currency };
+                normalizeState();
+                writeStateToUrl();
                 renderAll();
                 showToast('Параметры сброшены');
             });
 
-            // Модальное окно заявки
+            // ---------- Модальное окно заявки ----------
             const modal = document.getElementById('order-modal');
+            const form = document.getElementById('order-form');
+            const successBox = document.getElementById('order-success');
+            const modalHead = document.getElementById('modal-head');
+            const nameInput = document.getElementById('client-name');
+            const contactInput = document.getElementById('client-contact');
+            const focusableSel = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled])';
+            let lastFocused = null;
+            let lastSentAt = 0;
+
+            const isModalOpen = () => !modal.classList.contains('hidden');
+
+            const clearErrors = () => {
+                [['client-name', 'name-error'], ['client-contact', 'contact-error']].forEach(([inputId, errId]) => {
+                    document.getElementById(errId).classList.add('hidden');
+                    document.getElementById(inputId).removeAttribute('aria-invalid');
+                });
+            };
+
+            const showError = (inputId, errId, text) => {
+                const err = document.getElementById(errId);
+                err.textContent = text;
+                err.classList.remove('hidden');
+                document.getElementById(inputId).setAttribute('aria-invalid', 'true');
+            };
+
+            const resetModalView = () => {
+                form.classList.remove('hidden');
+                modalHead.classList.remove('hidden');
+                successBox.classList.add('hidden');
+                clearErrors();
+            };
+
             const openModal = () => {
+                lastFocused = document.activeElement;
+                resetModalView();
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+                goal('open_form');
+                nameInput.focus();
             };
+
             const closeModal = () => {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
+                document.body.style.overflow = '';
+                if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+            };
+
+            const showSuccess = () => {
+                form.classList.add('hidden');
+                modalHead.classList.add('hidden');
+                successBox.classList.remove('hidden');
+                document.getElementById('success-text').textContent =
+                    `Спасибо! Я получил заявку со сметой и отвечу ${RESPONSE_TIME_TEXT} по указанному контакту.`;
+                const tgLink = document.getElementById('success-telegram');
+                if (TELEGRAM_USERNAME) {
+                    tgLink.href = `https://t.me/${TELEGRAM_USERNAME.replace(/^@/, '')}`;
+                    tgLink.classList.remove('hidden');
+                }
+                document.getElementById('success-close-btn').focus();
             };
 
             document.getElementById('open-modal-btn').addEventListener('click', openModal);
             document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+            document.getElementById('success-close-btn').addEventListener('click', closeModal);
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) closeModal();
             });
 
-            // Отправка формы на почту через Web3Forms (без отображения email в коде)
-            document.getElementById('order-form').addEventListener('submit', async (e) => {
+            // Esc закрывает окно, Tab не уходит за его пределы
+            document.addEventListener('keydown', (e) => {
+                if (!isModalOpen()) return;
+                if (e.key === 'Escape') {
+                    closeModal();
+                    return;
+                }
+                if (e.key === 'Tab') {
+                    const items = [...modal.querySelectorAll(focusableSel)]
+                        .filter(el => el.id !== 'botcheck' && !el.closest('.hidden'));
+                    if (!items.length) return;
+                    const first = items[0];
+                    const last = items[items.length - 1];
+                    if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
+            });
+
+            // Отправка формы на почту через Web3Forms
+            form.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const name = document.getElementById('client-name').value.trim();
-                const contact = document.getElementById('client-contact').value.trim();
+                clearErrors();
+
+                const name = nameInput.value.trim();
+                const contact = normalizeContact(contactInput.value);
                 const comment = document.getElementById('client-comment').value.trim();
                 const submitBtn = document.getElementById('submit-order-btn');
 
-                const estimateText = buildEstimateText();
+                let valid = true;
+                if (name.length < 2) {
+                    showError('client-name', 'name-error', 'Укажите имя (минимум 2 символа)');
+                    valid = false;
+                }
+                if (!contact) {
+                    showError('client-contact', 'contact-error', 'Укажите Telegram (@username), телефон с кодом или email');
+                    valid = false;
+                }
+                if (!valid) {
+                    (name.length < 2 ? nameInput : contactInput).focus();
+                    return;
+                }
+
+                // Скрытое поле-ловушка заполнено: это бот. Делаем вид, что всё ок, ничего не отправляем.
+                if (document.getElementById('botcheck').checked) {
+                    showSuccess();
+                    return;
+                }
+
+                // Защита от повторных нажатий
+                if (Date.now() - lastSentAt < 20000) {
+                    showToast('Заявка уже отправлена, подождите немного');
+                    return;
+                }
+
                 const fullMessage = [
                     `Заявка от: ${name}`,
                     `Контакт: ${contact}`,
                     comment ? `Комментарий: ${comment}` : '',
                     '',
-                    estimateText
-                ].filter(Boolean).join('\n');
+                    buildEstimateText(),
+                    '',
+                    `Ссылка на смету: ${buildShareUrl()}`
+                ].filter((line, i) => line !== '' || i > 2).join('\n');
 
-                // Если ключ ещё не вставлен — копируем в буфер как резервный вариант
+                // Если ключ не вставлен, копируем заявку в буфер как резервный вариант
                 if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === 'ВСТАВЬТЕ_ВАШ_ACCESS_KEY_СЮДА') {
-                    copyTextFallback(fullMessage);
+                    await copyText(fullMessage);
                     closeModal();
-                    e.target.reset();
+                    form.reset();
                     showToast('Заявка скопирована! (Вставьте Access Key от Web3Forms для отправки на почту)');
                     return;
                 }
 
-                // Блокируем кнопку на время отправки
                 const originalText = submitBtn.textContent;
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'Отправляем...';
@@ -910,24 +1320,28 @@
                             from_name: 'WebCalc • Заявка',
                             name: name,
                             contact: contact,
-                            message: fullMessage
+                            message: fullMessage,
+                            botcheck: false
                         })
                     });
 
                     const result = await response.json();
 
                     if (response.ok && result.success) {
-                        closeModal();
-                        e.target.reset();
-                        showToast('Заявка успешно отправлена на почту!');
+                        lastSentAt = Date.now();
+                        form.reset();
+                        showSuccess();
+                        goal('send_order');
                     } else {
                         throw new Error(result.message || 'Ошибка при отправке');
                     }
                 } catch (err) {
                     console.error('Ошибка отправки заявки:', err);
                     // Запасной вариант: копируем текст заявки, чтобы клиент ничего не потерял
-                    copyTextFallback(fullMessage);
-                    showToast('Не удалось отправить на почту. Текст заявки скопирован в буфер!');
+                    const copied = await copyText(fullMessage);
+                    showToast(copied
+                        ? 'Не удалось отправить. Текст заявки скопирован, напишите мне в мессенджер'
+                        : 'Не удалось отправить заявку. Попробуйте ещё раз чуть позже');
                 } finally {
                     submitBtn.disabled = false;
                     submitBtn.textContent = originalText;
